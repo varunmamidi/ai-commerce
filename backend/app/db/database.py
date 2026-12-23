@@ -1,11 +1,10 @@
 from collections.abc import Generator
-
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
 
-# Create SQLAlchemy engine
+# Create SQLAlchemy engine 
 engine = create_engine(
     settings.database_url,
     pool_size=settings.db_pool_size,
