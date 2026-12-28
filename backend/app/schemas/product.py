@@ -1,6 +1,7 @@
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
+from enum import Enum
 
 from pydantic import (
     BaseModel, ConfigDict,
@@ -73,3 +74,20 @@ class ProductResponse(ProductRequest):
             Decimal("0.01"),
             rounding=ROUND_HALF_UP
         )
+
+
+
+class ProductSort(str, Enum):
+
+    LATEST = "latest"
+    PRICE_ASC = "price_asc"
+    PRICE_DESC = "price_desc"
+    NAME_ASC = "name_asc"
+
+class ProductPageResponse(BaseModel):
+
+    items: list[ProductResponse]
+    total: int
+    limit: int
+    offset: int
+    has_more: bool

@@ -9,9 +9,53 @@ from app.schemas.product import ProductRequest
 from app.repositories import product_repository
 from app.services import category_service
 
-def get_all_products(db: Session):
+from decimal import Decimal
 
-    return product_repository.find_all(db)
+from app.core.exceptions import AppException
+from app.schemas.product import ProductSort
+
+def get_all_products(
+    db: Session,
+    search: str | None = None,
+    category_id: int | None = None,
+    brand: str | None = None,
+    min_price: Decimal | None = None,
+    max_price: Decimal | None = None,
+    in_stock: bool | None = None,
+    sort_by: ProductSort = ProductSort.LATEST,
+    limit: int = 10,
+    offset: int = 0
+):
+
+    if (
+        min_price is not None
+        and max_price is not None
+        and min_price > max_price
+    ):
+        raise AppException(
+            "Minimum price cannot exceed maximum price"
+        )
+
+    products, total = product_repository.find_all(
+        db=db,
+        search=search,
+        category_id=category_id,
+        brand=brand,
+        min_price=min_price,
+        max_price=max_price,
+        in_stock=in_stock,
+        sort_by=sort_by,
+        limit=limit,
+        offset=offset
+    )
+
+    return {
+        "items": products,
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "has_more": offset + len(products) < total
+    }
 
 def get_active_product(
     db: Session,
