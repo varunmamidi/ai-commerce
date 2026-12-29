@@ -2,6 +2,7 @@ from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
 from enum import Enum
+from app.utils.pricing import calculate_final_price
 
 from pydantic import (
     BaseModel, ConfigDict,
@@ -65,14 +66,9 @@ class ProductResponse(ProductRequest):
     @property
     def final_price(self) -> Decimal:
 
-        discount = (
-            self.price *
-            self.discount_percentage / Decimal("100")
-        )
-
-        return (self.price - discount).quantize(
-            Decimal("0.01"),
-            rounding=ROUND_HALF_UP
+        return calculate_final_price(
+            self.price,
+            self.discount_percentage
         )
 
 
