@@ -21,6 +21,12 @@ from app.repositories import (
     order_repository
 )
 
+from app.models.payment import (
+    PaymentMethod,
+    PaymentStatus
+)
+
+
 from app.services import payment_service
 from app.utils.pricing import calculate_final_price
 
@@ -198,6 +204,14 @@ def place_order(
 
         order_repository.save_order(db, order)
 
+        order_repository.save_status_history(
+            db=db,
+            order_id=order.id,
+            status=OrderStatus.CONFIRMED.value,
+            changed_by=user_id,
+            remarks="Order placed successfully"
+        )
+
         # 8. Save order items and reduce inventory
         for order_item in order_items:
 
@@ -255,3 +269,244 @@ def get_order(
         raise NotFoundException("Order not found")
 
     return build_order_response(db, order)
+
+
+ALLOWED_TRANSITIONS = {
+
+    OrderStatus.CONFIRMED.value: {
+        OrderStatus.PROCESSING.value,
+        OrderStatus.CANCELLED.value
+    },
+
+    OrderStatus.PROCESSING.value: {
+        OrderStatus.SHIPPED.value,
+        OrderStatus.CANCELLED.value
+    },
+
+    OrderStatus.SHIPPED.value: {
+        OrderStatus.DELIVERED.value
+    },
+
+    OrderStatus.DELIVERED.value: set(),
+
+    OrderStatus.CANCELLED.value: set()
+}
+
+def get_order_history(
+    db: Session,
+    user_id: int | None = None,
+    limit: int = 10,
+    offset: int = 0
+):
+
+    orders, total = order_repository.find_orders(
+        db, user_id, limit, offset
+    )
+
+    return {
+        "items": orders,
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "has_more": offset + len(orders) < total
+    }
+
+def get_order_tracking(
+    db: Session,
+    user_id: int,
+    order_id: int
+):
+
+    order = order_repository.find_by_id(
+        db, order_id
+    )
+
+    if order is None or order.user_id != user_id:
+
+        raise NotFoundException("Order not found")
+
+    history = order_repository.find_status_history(
+        db, order.id
+    )
+
+    return {
+        "order_id": order.id,
+        "current_status": order.status,
+        "history": history
+    }
+
+def validate_status_transition(
+    current_status: str,
+    new_status: str
+):
+
+    allowed = ALLOWED_TRANSITIONS.get(
+        current_status, set()
+    )
+
+    if new_status not in allowed:
+
+        raise ConflictException(
+            f"Cannot change order status "
+            f"from {current_status} to {new_status}"
+        )
+
+def restore_inventory(db: Session, order: Order):
+
+    items = order_repository.find_order_items(
+        db, order.id
+    )
+
+    product_ids = [
+        item.product_id for item in items
+    ]
+
+    products = order_repository.lock_products(
+        db, product_ids
+    )
+
+    for item in items:
+
+        product = products.get(item.product_id)
+
+        if product is None:
+
+            raise ConflictException(
+                "Unable to restore product inventory"
+            )
+
+        product.stock_quantity += item.quantity
+
+def apply_status_change(
+    db: Session,
+    order: Order,
+    new_status: OrderStatus,
+    changed_by: int,
+    remarks: str | None = None
+):
+
+    # Repeated status requests have no additional effect
+    if order.status == new_status.value:
+
+        return
+
+    validate_status_transition(
+        order.status,
+        new_status.value
+    )
+
+    payment = order_repository.find_payment(
+        db, order.id
+    )
+
+    if payment is None:
+
+        raise ConflictException(
+            "Payment record not found"
+        )
+
+    # Cancellation
+    if new_status == OrderStatus.CANCELLED:
+
+        restore_inventory(db, order)
+
+        if payment.status == PaymentStatus.SUCCESS.value:
+
+            payment.status = PaymentStatus.REFUNDED.value
+
+        elif payment.status == PaymentStatus.PENDING.value:
+
+            payment.status = PaymentStatus.CANCELLED.value
+
+    # Collect simulated COD payment on delivery
+    elif new_status == OrderStatus.DELIVERED:
+
+        if (
+            payment.payment_method
+            == PaymentMethod.COD.value
+            and payment.status
+            == PaymentStatus.PENDING.value
+        ):
+
+            payment.status = PaymentStatus.SUCCESS.value
+
+    order.status = new_status.value
+
+    order_repository.save_status_history(
+        db=db,
+        order_id=order.id,
+        status=new_status.value,
+        changed_by=changed_by,
+        remarks=remarks
+    )
+
+def update_order_status(
+    db: Session,
+    order_id: int,
+    new_status: OrderStatus,
+    admin_id: int,
+    remarks: str | None = None
+):
+
+    try:
+
+        order = order_repository.lock_order(
+            db, order_id
+        )
+
+        if order is None:
+
+            raise NotFoundException("Order not found")
+
+        apply_status_change(
+            db,
+            order,
+            new_status,
+            admin_id,
+            remarks
+        )
+
+        db.commit()
+
+        return build_order_response(db, order)
+
+    except Exception:
+
+        db.rollback()
+
+        raise
+
+def cancel_order(
+    db: Session,
+    user_id: int,
+    order_id: int,
+    reason: str
+):
+
+    try:
+
+        order = order_repository.lock_order(
+            db, order_id
+        )
+
+        if order is None or order.user_id != user_id:
+
+            raise NotFoundException("Order not found")
+
+        apply_status_change(
+            db,
+            order,
+            OrderStatus.CANCELLED,
+            user_id,
+            reason
+        )
+
+        db.commit()
+
+        return build_order_response(db, order)
+
+    except Exception:
+
+        db.rollback()
+
+        raise

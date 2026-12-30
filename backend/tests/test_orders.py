@@ -92,6 +92,13 @@ def test_payment_failure_rolls_back(monkeypatch):
     )
 
     monkeypatch.setattr(
+        order_repo,
+        "save_status_history",
+        Mock()
+    )
+
+
+    monkeypatch.setattr(
         cart_repo, "find_all_items",
         Mock(return_value=[(item, product, True)])
     )

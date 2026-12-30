@@ -59,3 +59,60 @@ class OrderResponse(BaseModel):
     created_at: datetime
     items: list[OrderItemResponse]
     payment: PaymentResponse
+
+
+
+class OrderStatusUpdateRequest(BaseModel):
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: OrderStatus
+
+    remarks: str | None = Field(
+        default=None,
+        max_length=500
+    )
+
+class CancelOrderRequest(BaseModel):
+
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        extra="forbid"
+    )
+
+    reason: str = Field(
+        min_length=3,
+        max_length=500
+    )
+
+class OrderStatusHistoryResponse(BaseModel):
+
+    status: OrderStatus
+    remarks: str | None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class OrderTrackingResponse(BaseModel):
+
+    order_id: int
+    current_status: OrderStatus
+    history: list[OrderStatusHistoryResponse]
+
+class OrderSummaryResponse(BaseModel):
+
+    id: int
+    user_id: int
+    final_amount: Decimal
+    status: OrderStatus
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class OrderPageResponse(BaseModel):
+
+    items: list[OrderSummaryResponse]
+    total: int
+    limit: int
+    offset: int
+    has_more: bool
