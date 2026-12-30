@@ -29,6 +29,7 @@ from app.models.payment import (
 
 from app.services import payment_service
 from app.utils.pricing import calculate_final_price
+from app.services import inventory_service
 
 def build_order_response(db: Session, order: Order):
 
@@ -223,8 +224,15 @@ def place_order(
 
             product = products[order_item.product_id]
 
-            product.stock_quantity -= order_item.quantity
-
+            inventory_service.change_stock(
+                db=db,
+                product=product,
+                quantity_change=-order_item.quantity,
+                transaction_type="SALE",
+                performed_by=user_id,
+                order_id=order.id,
+                remarks="Stock reduced after order placement"
+            )
         # 9. Simulate payment
         payment = payment_service.process_payment(
             order_id=order.id,
@@ -351,7 +359,11 @@ def validate_status_transition(
             f"from {current_status} to {new_status}"
         )
 
-def restore_inventory(db: Session, order: Order):
+def restore_inventory(
+    db: Session,
+    order: Order,
+    performed_by: int
+):
 
     items = order_repository.find_order_items(
         db, order.id
@@ -375,7 +387,15 @@ def restore_inventory(db: Session, order: Order):
                 "Unable to restore product inventory"
             )
 
-        product.stock_quantity += item.quantity
+        inventory_service.change_stock(
+            db=db,
+            product=product,
+            quantity_change=item.quantity,
+            transaction_type="CANCELLATION",
+            performed_by=performed_by,
+            order_id=order.id,
+            remarks="Stock restored after cancellation"
+        )
 
 def apply_status_change(
     db: Session,
@@ -408,7 +428,7 @@ def apply_status_change(
     # Cancellation
     if new_status == OrderStatus.CANCELLED:
 
-        restore_inventory(db, order)
+        restore_inventory(db, order, changed_by)
 
         if payment.status == PaymentStatus.SUCCESS.value:
 

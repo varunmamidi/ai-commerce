@@ -14,6 +14,9 @@ from decimal import Decimal
 from app.core.exceptions import AppException
 from app.schemas.product import ProductSort
 
+from app.services import inventory_service
+from app.repositories import inventory_repository
+
 def get_all_products(
     db: Session,
     search: str | None = None,
@@ -120,6 +123,23 @@ def create_product(
 
     product_repository.save(db, product)
 
+    initial_stock = product.stock_quantity
+
+    product.stock_quantity = 0
+
+    db.flush()
+
+    if initial_stock > 0:
+
+        inventory_service.change_stock(
+            db=db,
+            product=product,
+            quantity_change=initial_stock,
+            transaction_type="INITIAL_STOCK",
+            performed_by=current_user.id,
+            remarks="Initial product inventory"
+        )
+
     db.commit()
     db.refresh(product)
 
@@ -132,22 +152,39 @@ def update_product(
     current_user: User
 ):
 
-    product = get_active_product(db, product_id)
+    try:
 
-    validate_ownership(product, current_user)
+        product = inventory_repository.lock_product(
+            db, product_id
+        )
 
-    category_service.get_category_by_id(
-        db, request.category_id
-    )
+        if product is None or not product.is_active:
 
-    for field, value in request.model_dump().items():
+            raise NotFoundException("Product not found")
 
-        setattr(product, field, value)
+        validate_ownership(product, current_user)
 
-    db.commit()
-    db.refresh(product)
+        category_service.get_category_by_id(
+            db, request.category_id
+        )
 
-    return product
+        update_data = request.model_dump(
+            exclude={"stock_quantity"}
+        )
+
+        for field, value in update_data.items():
+
+            setattr(product, field, value)
+
+        db.commit()
+        db.refresh(product)
+
+        return product
+
+    except Exception:
+
+        db.rollback()
+        raise
 
 def delete_product(
     db: Session,
