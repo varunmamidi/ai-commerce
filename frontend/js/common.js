@@ -79,12 +79,18 @@ async function updateNavigation() {
 
     try {
 
-        const user = await apiRequest("/users/me", {
-            auth: true
-        });
+        const user = await apiRequest(
+            "/users/me",
+            {
+                auth: true
+            }
+        );
+
+        const firstName =
+            user.name.trim().split(/\s+/)[0];
 
         accountLink.textContent =
-            `${user.name.split(" ")[0]} · Logout`;
+            `${firstName} · Logout`;
 
         accountLink.href = "#";
 
@@ -101,6 +107,26 @@ async function updateNavigation() {
         if (user.role === "CUSTOMER") {
 
             await updateCartCount();
+
+        } else {
+
+            const ordersLink =
+                document.querySelector(
+                    'a[href="/shop/pages/orders.html"]'
+                );
+
+            const cartLink =
+                document.querySelector(".cart-link");
+
+            if (ordersLink) {
+
+                ordersLink.hidden = true;
+            }
+
+            if (cartLink) {
+
+                cartLink.hidden = true;
+            }
         }
 
     } catch (error) {
@@ -108,7 +134,6 @@ async function updateNavigation() {
         showToast(error.message, "error");
     }
 }
-
 
 export async function updateCartCount() {
 

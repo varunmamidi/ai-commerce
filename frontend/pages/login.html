@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sign In | AI-Commerce</title>
+
+    <link rel="stylesheet" href="/shop/css/style.css">
+
+</head>
+
+<body class="auth-page">
+
+    <header class="auth-header">
+
+        <a href="/shop/" class="logo">
+            AI<span>-Commerce</span>
+        </a>
+
+    </header>
+
+    <main class="auth-main">
+
+        <div class="form-card auth-card">
+
+            <div class="auth-heading">
+
+                <span class="eyebrow">YOUR ACCOUNT</span>
+
+                <h1>Welcome back</h1>
+
+                <p>Sign in to continue shopping</p>
+
+            </div>
+
+            <div id="form-message"
+                 class="form-message"
+                 role="alert"
+                 hidden>
+            </div>
+
+            <form id="login-form">
+
+                <div class="form-group">
+
+                    <label for="email">
+                        Email address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="form-control"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-control"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-target="password"
+                            aria-label="Show password"
+                            aria-pressed="false">
+                            Show
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <button
+                    type="submit"
+                    id="submit-btn"
+                    class="btn btn-primary btn-block">
+
+                    Sign in
+
+                </button>
+
+            </form>
+
+            <div class="auth-divider">
+                <span>New to AI-Commerce?</span>
+            </div>
+
+            <a href="/shop/pages/register.html"
+               class="btn btn-outline btn-block">
+
+                Create an account
+
+            </a>
+
+        </div>
+
+        <a href="/shop/" class="back-link">
+            &larr; Back to shopping
+        </a>
+
+    </main>
+
+    <footer class="auth-footer">
+
+        <p>&copy; 2026 AI-Commerce</p>
+
+        <p>Intelligent shopping platform</p>
+
+    </footer>
+
+    <script type="module"
+            src="/shop/js/auth.js">
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | AI-Commerce</title>
+
+    <link rel="stylesheet" href="/shop/css/style.css">
+
+</head>
+
+<body class="auth-page">
+
+    <header class="auth-header">
+
+        <a href="/shop/" class="logo">
+            AI<span>-Commerce</span>
+        </a>
+
+    </header>
+
+    <main class="auth-main">
+
+        <div class="form-card auth-card">
+
+            <div class="auth-heading">
+
+                <span class="eyebrow">JOIN AI-COMMERCE</span>
+
+                <h1>Create account</h1>
+
+                <p>Start your smart shopping journey</p>
+
+            </div>
+
+            <div id="form-message"
+                 class="form-message"
+                 role="alert"
+                 hidden>
+            </div>
+
+            <form id="register-form">
+
+                <div class="form-group">
+
+                    <label for="name">Full name</label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        class="form-control"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        minlength="2"
+                        maxlength="100"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="email">
+                        Email address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="form-control"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-control"
+                            placeholder="Create a password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            maxlength="128"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-target="password"
+                            aria-label="Show password"
+                            aria-pressed="false">
+                            Show
+                        </button>
+
+                    </div>
+
+                    <small class="field-hint">
+                        Use at least 8 characters.
+                    </small>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="confirm-password">
+                        Confirm password
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="confirm-password"
+                            name="confirm_password"
+                            class="form-control"
+                            placeholder="Re-enter your password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            maxlength="128"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-target="confirm-password"
+                            aria-label="Show password"
+                            aria-pressed="false">
+                            Show
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <button
+                    type="submit"
+                    id="submit-btn"
+                    class="btn btn-primary btn-block">
+
+                    Create account
+
+                </button>
+
+            </form>
+
+            <div class="auth-divider">
+                <span>Already have an account?</span>
+            </div>
+
+            <a href="/shop/pages/login.html"
+               class="btn btn-outline btn-block">
+
+                Sign in
+
+            </a>
+
+        </div>
+
+        <a href="/shop/" class="back-link">
+            &larr; Back to shopping
+        </a>
+
+    </main>
+
+    <footer class="auth-footer">
+
+        <p>&copy; 2026 AI-Commerce</p>
+
+        <p>Intelligent shopping platform</p>
+
+    </footer>
+
+    <script type="module"
+            src="/shop/js/auth.js">
+    </script>
+
+</body>
+</html>
