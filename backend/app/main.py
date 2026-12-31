@@ -8,6 +8,9 @@ from app.core.exceptions import AppException
 from app.core.logging_config import configure_logging
 from app.api.v1.router import api_router
 
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+
 configure_logging()
 
 logger = logging.getLogger(__name__)
@@ -67,3 +70,17 @@ def root():
         "message": "Welcome to AI-Commerce",
         "documentation": "/docs"
     }
+
+
+FRONTEND_DIR = (
+    Path(__file__).resolve().parents[2] / "frontend"
+)
+
+app.mount(
+    "/shop",
+    StaticFiles(
+        directory=str(FRONTEND_DIR),
+        html=True
+    ),
+    name="frontend"
+)
